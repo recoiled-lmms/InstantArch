@@ -28,7 +28,7 @@ xf86-video-intel
 nvidia-dkms
 nvidia-utils
 linux-headers
-calamares
+cachyos-calamares
 EOF
 
 # 3. Set Hostname & OS Branding
