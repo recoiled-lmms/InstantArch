@@ -18,7 +18,7 @@ jobs:
           run: |
             pacman -Syu --noconfirm archiso git
 
-            # Set up Chaotic-AUR inside the container and build pacman.conf for Calamares
+            # Set up Chaotic-AUR inside the container for Calamares
             pacman-key --init
             pacman-key --recv-key 3056513887B78AEB --keyserver https://ubuntu.com
             pacman-key --lsign-key 3056513887B78AEB
