@@ -1,0 +1,36 @@
+name: Build InstantArch ISO
+
+on:
+  workflow_dispatch: # Lets you click a "Run workflow" button manually
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build ISO inside Arch container
+        uses: addnab/docker-run-action@v3
+        with:
+          image: archlinux:latest
+          options: --privileged -v ${{ github.workspace }}:/workspace
+          run: |
+            pacman -Syu --noconfirm archiso git
+            cp -r /usr/share/archiso/configs/releng/ /tmp/profile
+            
+            # Add KDE Plasma & essentials to the default Arch profile
+            echo "plasma-meta" >> /tmp/profile/packages.x86_64
+            echo "sddm" >> /tmp/profile/packages.x86_64
+            echo "konsole" >> /tmp/profile/packages.x86_64
+            echo "dolphin" >> /tmp/profile/packages.x86_64
+            echo "networkmanager" >> /tmp/profile/packages.x86_64
+
+            # Build the ISO
+            mkarchiso -v -w /tmp/work -o /workspace/out /tmp/profile
+
+      - name: Upload ISO Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InstantArch-ISO
+          path: out/*.iso
