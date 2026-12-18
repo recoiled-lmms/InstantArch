@@ -5,7 +5,7 @@ PROFILE="/tmp/profile"
 AIROOTFS="$PROFILE/airootfs"
 
 # 1. Switch to fast zstd compression & set ISO branding
-sed -i "s/'xz'/'zstd'/g" "$PROFILE/profiledef.sh"
+sed -i "s/airootfs_image_tool_options=.*/airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '6')/g" "$PROFILE/profiledef.sh"
 sed -i 's/iso_name="archlinux"/iso_name="instantarch"/g' "$PROFILE/profiledef.sh"
 sed -i 's/iso_label="ARCH_/iso_label="INSTANTARCH_/g' "$PROFILE/profiledef.sh"
 sed -i 's/Arch Linux/InstantArch/g' "$PROFILE/profiledef.sh"
