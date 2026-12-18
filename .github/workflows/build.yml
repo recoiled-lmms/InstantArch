@@ -1,7 +1,7 @@
 name: Build InstantArch ISO
 
 on:
-  workflow_dispatch: # Lets you click a "Run workflow" button manually
+  workflow_dispatch:
 
 jobs:
   build:
@@ -10,21 +10,32 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build ISO inside Arch container
+      - name: Build InstantArch ISO inside Arch container
         uses: addnab/docker-run-action@v3
         with:
           image: archlinux:latest
           options: --privileged -v ${{ github.workspace }}:/workspace
           run: |
             pacman -Syu --noconfirm archiso git
+
+            # Set up Chaotic-AUR inside the container and build pacman.conf for Calamares
+            pacman-key --init
+            pacman-key --recv-key 3056513887B78AEB --keyserver https://ubuntu.com
+            pacman-key --lsign-key 3056513887B78AEB
+            pacman -U --noconfirm 'https://chaotic.cx'
+            pacman -U --noconfirm 'https://chaotic.cx'
+
             cp -r /usr/share/archiso/configs/releng/ /tmp/profile
-            
-            # Add KDE Plasma & essentials to the default Arch profile
-            echo "plasma-meta" >> /tmp/profile/packages.x86_64
-            echo "sddm" >> /tmp/profile/packages.x86_64
-            echo "konsole" >> /tmp/profile/packages.x86_64
-            echo "dolphin" >> /tmp/profile/packages.x86_64
-            echo "networkmanager" >> /tmp/profile/packages.x86_64
+
+            # Enable Chaotic-AUR in the ISO's pacman.conf
+            cat << 'EOF' >> /tmp/profile/pacman.conf
+
+            [chaotic-aur]
+            Include = /etc/pacman.d/chaotic-mirrorlist
+            EOF
+
+            # Run our customization script
+            bash /workspace/scripts/customize.sh
 
             # Build the ISO
             mkarchiso -v -w /tmp/work -o /workspace/out /tmp/profile
