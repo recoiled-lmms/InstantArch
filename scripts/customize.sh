@@ -119,3 +119,69 @@ unpack:
       sourcefs: "squashfs"
       destination: ""
 EOF
+
+# 10. Configure Calamares Main Sequence (settings.conf)
+cat << 'EOF' > "$AIROOTFS/etc/calamares/settings.conf"
+---
+modules-search: [ local ]
+
+sequence:
+  - show:
+      - welcome
+      - locale
+      - keyboard
+      - partition
+      - users
+      - summary
+  - exec:
+      - partition
+      - mount
+      - unpackfs
+      - machineid
+      - fstab
+      - locale
+      - keyboard
+      - localecfg
+      - users
+      - displaymanager
+      - networkcfg
+      - hwclock
+      - initcpiocfg
+      - initcpio
+      - bootloader
+      - shellprocess
+      - umount
+  - show:
+      - finished
+
+branding: instantarch
+prompt-install: true
+dont-chroot: false
+oem-setup: false
+disable-cancel: false
+disable-cancel-during-exec: true
+EOF
+
+# 11. Configure Bootloader & Post-Install Cleanup
+cat << 'EOF' > "$AIROOTFS/etc/calamares/modules/bootloader.conf"
+---
+efiBootLoader: "systemd-boot"
+kernel: "/vmlinuz-linux"
+img: "/initramfs-linux.img"
+fallback: "/initramfs-linux-fallback.img"
+timeout: "5"
+bootloaderEntryName: "InstantArch"
+EOF
+
+cat << 'EOF' > "$AIROOTFS/etc/calamares/modules/shellprocess.conf"
+---
+dontChroot: false
+timeout: 30
+script:
+  - "userdel -r liveuser || true"
+  - "rm -f /etc/sudoers.d/liveuser"
+  - "rm -f /etc/sddm.conf.d/autologin.conf"
+  - "rm -rf /etc/calamares"
+  - "pacman -Rns --noconfirm cachyos-calamares || true"
+  - "mkinitcpio -P"
+EOF
