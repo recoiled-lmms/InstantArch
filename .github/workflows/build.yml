@@ -18,22 +18,22 @@ jobs:
           run: |
             pacman -Syu --noconfirm archiso git
 
-            # Construct Chaotic-AUR URL safely so nothing truncates it
+            # Construct CachyOS repo URL safely
             PROTO="https://"
-            HOST="cdn-mirror.chaotic.cx"
-            REPO_URL="${PROTO}${HOST}/\$repo/\$arch"
+            HOST="mirror.cachyos.org"
+            REPO_URL="${PROTO}${HOST}/repo/\$arch/\$repo"
 
             cp -r /usr/share/archiso/configs/releng/ /tmp/profile
 
-            # Enable Chaotic-AUR directly in the ISO's pacman.conf
+            # Enable CachyOS repo in the ISO's pacman.conf
             cat << EOF >> /tmp/profile/pacman.conf
 
-            [chaotic-aur]
+            [cachyos]
             SigLevel = Never
             Server = ${REPO_URL}
             EOF
 
-            # Run our customization script
+            # Run our customization script (which installs cachyos-calamares)
             bash /workspace/scripts/customize.sh
 
             # Build the ISO
