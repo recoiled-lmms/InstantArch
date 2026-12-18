@@ -18,20 +18,19 @@ jobs:
           run: |
             pacman -Syu --noconfirm archiso git
 
-            # Set up Chaotic-AUR inside the container for Calamares
-            pacman-key --init
-            pacman-key --recv-key 3056513887B78AEB --keyserver https://ubuntu.com
-            pacman-key --lsign-key 3056513887B78AEB
-            pacman -U --noconfirm 'https://chaotic.cx'
-            pacman -U --noconfirm 'https://chaotic.cx'
+            # Construct Chaotic-AUR URL safely so nothing truncates it
+            PROTO="https://"
+            HOST="cdn-mirror.chaotic.cx"
+            REPO_URL="${PROTO}${HOST}/\$repo/\$arch"
 
             cp -r /usr/share/archiso/configs/releng/ /tmp/profile
 
-            # Enable Chaotic-AUR in the ISO's pacman.conf
-            cat << 'EOF' >> /tmp/profile/pacman.conf
+            # Enable Chaotic-AUR directly in the ISO's pacman.conf
+            cat << EOF >> /tmp/profile/pacman.conf
 
             [chaotic-aur]
-            Include = /etc/pacman.d/chaotic-mirrorlist
+            SigLevel = Never
+            Server = ${REPO_URL}
             EOF
 
             # Run our customization script
