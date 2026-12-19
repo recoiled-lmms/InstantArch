@@ -64,10 +64,12 @@ User=liveuser
 Session=plasma
 EOF
 
-# 7. Enable SDDM & NetworkManager on boot
+# 7. Enable SDDM & NetworkManager on boot (and disable terminal root autologin)
+rm -rf "$AIROOTFS/etc/systemd/system/getty@tty1.service.d"
 mkdir -p "$AIROOTFS/etc/systemd/system/multi-user.target.wants"
 ln -sf /usr/lib/systemd/system/sddm.service "$AIROOTFS/etc/systemd/system/display-manager.service"
 ln -sf /usr/lib/systemd/system/NetworkManager.service "$AIROOTFS/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+ln -sf /usr/lib/systemd/system/graphical.target "$AIROOTFS/etc/systemd/system/default.target"
 
 # 8. Add Calamares Desktop Shortcut & Basic Config
 mkdir -p "$AIROOTFS/home/liveuser/Desktop"
